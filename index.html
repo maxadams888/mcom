@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCom 320 Internship Report — Max Adams</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --dark:   #1a1035;
+      --dark2:  #2d1f5e;
+      --purple: #6c47d9;
+      --violet: #8b5cf6;
+      --teal:   #0ea5e9;
+      --amber:  #f59e0b;
+      --amber2: #fbbf24;
+      --light:  #f0ebff;
+      --light2: #ede9fe;
+      --white:  #ffffff;
+      --bg:     #f6f4ff;
+      --text:   #1a1035;
+      --muted:  #6b7280;
+      --trans: 0.35s cubic-bezier(.4,0,.2,1);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    .sidebar {
+      position: fixed; top: 0; left: 0; width: 68px; height: 100vh;
+      background: var(--dark); display: flex; flex-direction: column; align-items: center;
+      padding: 20px 0; z-index: 100; box-shadow: 4px 0 24px rgba(26,16,53,.35);
+      transition: width var(--trans); overflow: hidden;
+    }
+    .sidebar:hover { width: 220px; }
+    .sidebar .logo {
+      width: 40px; height: 40px; background: linear-gradient(135deg, var(--purple), var(--violet));
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 17px; color: #fff; flex-shrink: 0; margin-bottom: 28px;
+      box-shadow: 0 4px 14px rgba(108,71,217,.5);
+    }
+    .nav-items { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0 8px; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+      border: none; background: transparent; color: rgba(255,255,255,.5);
+      border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 500;
+      text-align: left; white-space: nowrap; overflow: hidden;
+      transition: background var(--trans), color var(--trans); width: 100%;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav-btn.active { background: rgba(108,71,217,.3); color: var(--amber); }
+    .nav-icon { font-size: 18px; flex-shrink: 0; width: 22px; text-align: center; }
+    .nav-label { opacity: 0; transition: opacity var(--trans); font-size: 13px; }
+    .sidebar:hover .nav-label { opacity: 1; }
+    .sidebar-footer { margin-top: auto; padding: 0 10px; white-space: nowrap; overflow: hidden; }
+    .sf-name { opacity: 0; transition: opacity var(--trans); font-size: 10px; color: rgba(255,255,255,.3); text-align: center; }
+    .sidebar:hover .sf-name { opacity: 1; }
+
+    .main { margin-left: 68px; min-height: 100vh; }
+    .page { display: none; animation: fadeIn .4s ease both; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+    .hero {
+      background: linear-gradient(135deg, var(--dark) 0%, var(--dark2) 55%, #3b1f8c 100%);
+      padding: 56px 56px 48px; position: relative; overflow: hidden;
+    }
+    .hero::before { content:''; position:absolute; top:-80px; right:-80px; width:340px; height:340px; border-radius:50%; background:rgba(108,71,217,.15); }
+    .hero::after { content:''; position:absolute; bottom:-60px; right:140px; width:180px; height:180px; border-radius:50%; background:rgba(245,158,11,.08); }
+    .hero-eyebrow { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--amber); font-weight:700; margin-bottom:10px; }
+    .hero h1 { font-size:clamp(26px,3.5vw,44px); font-weight:800; color:#fff; line-height:1.12; max-width:680px; margin-bottom:14px; }
+    .hero-sub { font-size:15px; color:#ffffff; max-width:580px; line-height:1.65; }
+    .hero-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:6px 16px; font-size:12px; color:#ffffff; margin-top:18px; }
+    .hero-badge span { color:var(--amber); }
+
+    .title-hero {
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      flex-direction:column; text-align:center;
+      background:linear-gradient(155deg, var(--dark) 0%, var(--dark2) 40%, #3d1a8a 100%);
+      position:relative; overflow:hidden; padding:60px 40px;
+    }
+    .title-hero::before { content:''; position:absolute; inset:0; background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E"); }
+    .th-logo { width:88px; height:88px; background:linear-gradient(135deg,var(--purple),var(--violet)); border-radius:24px; display:flex; align-items:center; justify-content:center; font-size:38px; font-weight:900; color:#fff; margin-bottom:28px; position:relative; z-index:1; box-shadow:0 10px 40px rgba(108,71,217,.5); }
+    .th-kicker { font-size:11px; letter-spacing:4px; text-transform:uppercase; color:var(--amber); font-weight:700; margin-bottom:16px; position:relative; z-index:1; }
+    .title-hero h1 { font-size:clamp(38px,6vw,74px); font-weight:900; color:#fff; line-height:1.06; margin-bottom:10px; position:relative; z-index:1; }
+    .title-hero h2 { font-size:clamp(16px,2.2vw,24px); font-weight:400; color:#ffffff; margin-bottom:44px; position:relative; z-index:1; }
+    .meta-cards { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; position:relative; z-index:1; margin-bottom:40px; }
+    .meta-card { background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(8px); border-radius:14px; padding:14px 22px; text-align:left; min-width:150px; }
+    .meta-card .mc-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--amber); font-weight:700; margin-bottom:4px; }
+    .meta-card .mc-val { font-size:15px; font-weight:600; color:#fff; }
+    .section-pills { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; position:relative; z-index:1; }
+    .section-pill { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:8px 18px; font-size:12px; color:#ffffff; cursor:pointer; transition:background var(--trans),color var(--trans),border-color var(--trans); }
+    .section-pill:hover { background:var(--amber); color:var(--dark); border-color:var(--amber); font-weight:600; }
+
+    .content { max-width:880px; margin:0 auto; padding:44px 44px 72px; }
+
+    .card { background:#fff; border-radius:18px; padding:30px 34px; margin-bottom:22px; box-shadow:0 2px 14px rgba(26,16,53,.07); border:1px solid rgba(108,71,217,.09); }
+    .card-accent { border-left:5px solid var(--purple); }
+    .card-amber { border-left:5px solid var(--amber); }
+    .card-dark { background:var(--dark); color:#ffffff !important; }
+    .card-dark p, .card-dark li, .card-dark span { color:#ffffff !important; margin-bottom:10px; }
+    .card-dark p:last-child { margin-bottom:0; }
+    .card-teal { background:linear-gradient(135deg,#0c4a6e,#0369a1); color:#ffffff !important; }
+    .card-teal p, .card-teal li, .card-teal span { color:#ffffff !important; margin-bottom:10px; }
+    .card-teal p:last-child { margin-bottom:0; }
+    .card-purple { background:linear-gradient(135deg,var(--dark2),var(--dark)); color:#ffffff !important; }
+    .card-purple p, .card-purple li, .card-purple span { color:#ffffff !important; margin-bottom:10px; }
+    .card-purple p:last-child { margin-bottom:0; }
+    .card-light { background:var(--light); border:1px solid rgba(108,71,217,.15); }
+    .card h3 { font-size:17px; font-weight:700; color:var(--dark); margin-bottom:12px; display:flex; align-items:center; gap:9px; }
+    .card-dark h3,.card-teal h3,.card-purple h3 { color:var(--amber); }
+    .card h3 .icon { font-size:20px; }
+    .card p { font-size:14.5px; line-height:1.75; color:#3a3a52; margin-bottom:10px; }
+    .card p:last-child { margin-bottom:0; }
+
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-bottom:22px; }
+    .two-col > .card { margin-bottom:0; }
+    @media(max-width:680px){.two-col{grid-template-columns:1fr;}}
+
+    .quote-block { background:linear-gradient(135deg,var(--dark),var(--dark2)); border-radius:18px; padding:28px 34px; position:relative; overflow:hidden; margin-bottom:22px; }
+    .quote-block::before { content:'\201C'; position:absolute; top:-12px; left:18px; font-size:110px; color:rgba(245,158,11,.2); font-family:Georgia,serif; line-height:1; }
+    .quote-block p { font-size:16.5px; font-style:italic; color:#ffffff !important; font-weight:500; line-height:1.7; position:relative; z-index:1; margin:0; }
+    .quote-block .q-attr { font-size:11px; color:var(--amber); font-style:normal; font-weight:700; margin-top:12px; display:block; letter-spacing:1px; text-transform:uppercase; }
+
+    .skill-tags { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
+    .tag { background:var(--light2); color:var(--purple); border-radius:999px; padding:4px 13px; font-size:11.5px; font-weight:600; border:1px solid rgba(108,71,217,.2); }
+    .card-dark .tag, .card-teal .tag, .card-purple .tag { background:rgba(255,255,255,.15); color:#ffffff; border-color:rgba(255,255,255,.3); }
+    .card-dark .tag.amber, .card-teal .tag.amber, .card-purple .tag.amber { background:rgba(245,158,11,.25); color:#fde68a; border-color:rgba(245,158,11,.5); }
+    .card-dark .tag.teal, .card-purple .tag.teal { background:rgba(14,165,233,.25); color:#bae6fd; border-color:rgba(14,165,233,.4); }
+    .tag.amber { background:#fffbeb; color:#92400e; border-color:var(--amber); }
+    .tag.teal { background:#e0f2fe; color:#0369a1; border-color:#7dd3fc; }
+
+    .timeline { position:relative; padding-left:28px; }
+    .timeline::before { content:''; position:absolute; left:8px; top:6px; bottom:6px; width:2px; background:linear-gradient(to bottom,var(--amber),var(--purple)); border-radius:2px; }
+    .tl-item { position:relative; margin-bottom:24px; }
+    .tl-item:last-child { margin-bottom:0; }
+    .tl-dot { position:absolute; left:-24px; top:4px; width:13px; height:13px; border-radius:50%; background:var(--amber); border:2px solid #fff; box-shadow:0 0 0 3px rgba(245,158,11,.25); }
+    .tl-date { font-size:10.5px; font-weight:700; color:var(--amber); letter-spacing:1px; text-transform:uppercase; margin-bottom:3px; }
+    .tl-title { font-size:14px; font-weight:700; color:var(--dark); margin-bottom:4px; }
+    .tl-body { font-size:13px; color:var(--muted); line-height:1.6; }
+
+    .skill-bar-list { display:flex; flex-direction:column; gap:14px; }
+    .sb-label { display:flex; justify-content:space-between; font-size:13px; font-weight:600; color:var(--dark); margin-bottom:5px; }
+    .sb-track { background:var(--light2); border-radius:999px; height:9px; overflow:hidden; }
+    .sb-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--purple),var(--teal)); animation:fillBar 1.3s ease both; }
+    @keyframes fillBar { from{width:0 !important;} }
+
+    .sugg-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-bottom:22px; }
+    @media(max-width:680px){.sugg-grid{grid-template-columns:1fr;}}
+    .sugg-col { background:#fff; border-radius:18px; padding:26px 28px; border:1px solid rgba(108,71,217,.09); box-shadow:0 2px 14px rgba(26,16,53,.07); }
+    .sugg-col h4 { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--amber); margin-bottom:18px; padding-bottom:10px; border-bottom:2px solid var(--light2); }
+    .sugg-item { display:flex; gap:11px; align-items:flex-start; padding:12px 14px; border-radius:11px; margin-bottom:10px; background:var(--bg); border:1px solid rgba(108,71,217,.08); }
+    .sugg-item:last-child { margin-bottom:0; }
+    .si-icon { font-size:18px; flex-shrink:0; margin-top:1px; }
+    .sugg-item p { font-size:13px; color:#3a3a52; line-height:1.6; margin:0; }
+
+    .value-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-bottom:22px; }
+    @media(max-width:720px){.value-grid{grid-template-columns:1fr 1fr;}}
+    .value-card { background:#fff; border-radius:16px; padding:22px 18px; text-align:center; border:1px solid rgba(108,71,217,.1); box-shadow:0 2px 10px rgba(26,16,53,.06); transition:transform var(--trans),box-shadow var(--trans); }
+    .value-card:hover { transform:translateY(-4px); box-shadow:0 10px 28px rgba(108,71,217,.16); }
+    .vc-icon { font-size:34px; margin-bottom:10px; }
+    .value-card h4 { font-size:13.5px; font-weight:700; color:var(--dark); margin-bottom:7px; }
+    .value-card p { font-size:12px; color:var(--muted); line-height:1.6; }
+
+    .stat-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:22px; }
+    @media(max-width:680px){.stat-row{grid-template-columns:1fr 1fr;}}
+    .stat-box { background:#fff; border-radius:16px; padding:20px 16px; text-align:center; border:1px solid rgba(108,71,217,.1); box-shadow:0 2px 10px rgba(26,16,53,.05); }
+    .stat-box .sb-num { font-size:34px; font-weight:900; color:var(--purple); line-height:1; margin-bottom:6px; }
+    .stat-box .sb-label-text { font-size:11.5px; color:var(--muted); font-weight:600; }
+
+    .page-nav { display:flex; align-items:center; justify-content:space-between; background:#fff; border-top:1px solid rgba(108,71,217,.1); padding:18px 44px; position:sticky; bottom:0; box-shadow:0 -4px 20px rgba(26,16,53,.07); }
+    .pn-btn { display:flex; align-items:center; gap:7px; background:none; border:2px solid rgba(108,71,217,.2); border-radius:11px; padding:9px 18px; font-size:13px; font-weight:600; color:var(--dark); cursor:pointer; transition:background var(--trans),border-color var(--trans); }
+    .pn-btn:hover { background:var(--light); border-color:var(--purple); }
+    .pn-btn.primary { background:var(--purple); color:#fff; border-color:var(--purple); }
+    .pn-btn.primary:hover { background:var(--dark2); border-color:var(--dark2); }
+    .pn-dots { display:flex; gap:7px; }
+    .pn-dot { width:8px; height:8px; border-radius:50%; background:#d4c9f5; cursor:pointer; transition:background var(--trans),transform var(--trans); }
+    .pn-dot.active { background:var(--purple); transform:scale(1.35); }
+
+    .highlight-box { background:linear-gradient(135deg,#fef3c7,#fde68a); border:1px solid var(--amber); border-radius:14px; padding:18px 22px; margin-bottom:22px; }
+    .highlight-box p { font-size:14px; color:#78350f; line-height:1.65; margin:0; font-weight:500; }
+
+    ::-webkit-scrollbar { width:5px; }
+    ::-webkit-scrollbar-thumb { background:#c4b5fd; border-radius:99px; }
+  </style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="logo">M</div>
+  <div class="nav-items">
+    <button class="nav-btn active" onclick="showPage(0)" data-page="0"><span class="nav-icon">🏠</span><span class="nav-label">Overview</span></button>
+    <button class="nav-btn" onclick="showPage(1)" data-page="1"><span class="nav-icon">📖</span><span class="nav-label">1 · The Experience</span></button>
+    <button class="nav-btn" onclick="showPage(2)" data-page="2"><span class="nav-icon">🎯</span><span class="nav-label">2 · Skills Acquired</span></button>
+    <button class="nav-btn" onclick="showPage(3)" data-page="3"><span class="nav-icon">🚀</span><span class="nav-label">3 · Projects</span></button>
+    <button class="nav-btn" onclick="showPage(4)" data-page="4"><span class="nav-icon">💡</span><span class="nav-label">4 · Improvements</span></button>
+    <button class="nav-btn" onclick="showPage(5)" data-page="5"><span class="nav-icon">🌟</span><span class="nav-label">5 · Looking Forward</span></button>
+  </div>
+  <div class="sidebar-footer"><div class="sf-name">Max Adams · MCom 320</div></div>
+</nav>
+
+<main class="main">
+
+  <!-- PAGE 0 -->
+  <div class="page active" id="page-0">
+    <div class="title-hero">
+      <div class="th-logo">M</div>
+      <p class="th-kicker">BYU Marriott School of Business · Winter 2026</p>
+      <h1>MCom 320</h1>
+      <h2>Internship Reflection Report</h2>
+      <div class="meta-cards">
+        <div class="meta-card"><div class="mc-label">Student</div><div class="mc-val">Max Adams</div></div>
+        <div class="meta-card"><div class="mc-label">Course</div><div class="mc-val">MCom 320-029</div></div>
+        <div class="meta-card"><div class="mc-label">Professor</div><div class="mc-val">Prof. Spackman</div></div>
+        <div class="meta-card"><div class="mc-label">Submitted</div><div class="mc-val">April 9, 2026</div></div>
+      </div>
+      <div class="section-pills">
+        <div class="section-pill" onclick="showPage(1)">📖 The Experience</div>
+        <div class="section-pill" onclick="showPage(2)">🎯 Skills Acquired</div>
+        <div class="section-pill" onclick="showPage(3)">🚀 Projects</div>
+        <div class="section-pill" onclick="showPage(4)">💡 Improvements</div>
+        <div class="section-pill" onclick="showPage(5)">🌟 Looking Forward</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 1 -->
+  <div class="page" id="page-1">
+    <div class="hero">
+      <p class="hero-eyebrow">Section 1 of 5</p>
+      <h1>Reflecting on the Experience</h1>
+      <p class="hero-sub">A semester that functioned with the rhythm and expectations of a real professional internship — where deadlines mattered, audience mattered, and every deliverable had tangible purpose.</p>
+      <div class="hero-badge">📖 <span>16 weeks</span> of professional communication development</div>
+    </div>
+    <div class="content">
+
+      <div class="stat-row">
+        <div class="stat-box"><div class="sb-num">16</div><div class="sb-label-text">Weeks of Learning</div></div>
+        <div class="stat-box"><div class="sb-num">14</div><div class="sb-label-text">Class Sessions</div></div>
+        <div class="stat-box"><div class="sb-num">5</div><div class="sb-label-text">Core Skill Domains</div></div>
+        <div class="stat-box"><div class="sb-num">6</div><div class="sb-label-text">Major Deliverables</div></div>
+      </div>
+
+      <div class="card card-accent">
+        <h3><span class="icon">🎓</span> More Than Grammar Rules</h3>
+        <p>Right from the start of MCom 320, I could tell this class was gonna be more than just learning grammar and email basics. With Prof. Spackman's guidance, we treated it like a real internship – deadlines were important, who we were writing for mattered, and every assignment had a real purpose.</p>
+        <p>The semester began with what seemed like a simple question: "Why does business communication matter?" But over sixteen weeks, we built an answer that felt personal and really meaningful.</p>
+        <div class="skill-tags"><span class="tag">Grammar Foundations</span><span class="tag">PARR Framework</span><span class="tag">Audience Awareness</span><span class="tag">Professional Internship Mindset</span></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3><span class="icon">🔄</span> Building Week by Week</h3>
+          <p>Each week built on the last, just like how pros build their skills in the real world. Starting with grammar basics gave me a solid base I could use right away for writing PARR stories in the personal branding part.</p>
+          <p>When I put together my cover letter and resume, I had to think strategically about what a hiring manager would want to see in the first six seconds.</p>
+        </div>
+        <div class="card card-light">
+          <h3><span class="icon">🔍</span> From Writer to Audience</h3>
+          <p>The biggest change for me was switching from thinking about what I wanted to say to focusing on what the reader needed. Instead of "what do I want to say?", I started asking "what does my reader need to do?"</p>
+          <p>This mindset shift showed up in everything – emails, presentations, group projects, even class discussions.</p>
+        </div>
+      </div>
+
+      <div class="quote-block">
+        <p>That shift in perspective — from writer-centered to audience-centered — was perhaps the most significant intellectual transformation of the semester.</p>
+        <span class="q-attr">— Max Adams, reflecting on MCom 320</span>
+      </div>
+
+      <div class="two-col">
+        <div class="card card-amber">
+          <h3><span class="icon">💬</span> Productive Discomfort</h3>
+          <p>The class pushed me to deal with uncomfortable situations in a good way. In the difficult conversations part, we role-played giving feedback to struggling teammates and handling sensitive work issues – stuff most young pros put off as long as possible.</p>
+          <p>Prof. Spackman's approach gave me tools and words I'll use for a long time.</p>
+        </div>
+        <div class="card">
+          <h3><span class="icon">🏢</span> An Internship Mindset</h3>
+          <p>By semester's end, I didn't feel like just a student finishing homework anymore. I felt like a young pro who'd put in real hours in a job where communication is key.</p>
+          <p>That change from student to communicator is probably the best thing I got out of the class.</p>
+          <div class="skill-tags"><span class="tag">Identity Shift</span><span class="tag">Professional Confidence</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="icon">📅</span> Semester Timeline</h3>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">Jan 8</div><div class="tl-title">Why Business Communication Matters</div><div class="tl-body">Foundations, grammar rules 1 &amp; 2, PARR storytelling framework introduced.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">Jan 15</div><div class="tl-title">Your Personal Brand</div><div class="tl-body">Resumes, cover letters, personal branding, bad-news emails, AI centaur writing activity.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">Jan 22–29</div><div class="tl-title">Audience, Purpose &amp; Email</div><div class="tl-body">Audience analysis, AI tools in professional writing, purpose-driven email strategy.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">Feb 5–19</div><div class="tl-title">Research, Design &amp; Formatting</div><div class="tl-body">Information literacy, data visualization, visual hierarchy, document drafting &amp; formatting.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">Feb 26 – Mar 26</div><div class="tl-title">Revision, Presenting, Grammar &amp; Teaching</div><div class="tl-body">Inclusive revision strategies, oral delivery, grammar mastery review, peer-teaching lesson.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">Apr 2–9</div><div class="tl-title">Difficult Conversations &amp; Team Presentations</div><div class="tl-body">Emotional intelligence in communication, final collaborative team presentation.</div></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="page-nav">
+      <button class="pn-btn" onclick="showPage(0)">← Overview</button>
+      <div class="pn-dots" id="dots-1"></div>
+      <button class="pn-btn primary" onclick="showPage(2)">Skills Acquired →</button>
+    </div>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="page" id="page-2">
+    <div class="hero">
+      <p class="hero-eyebrow">Section 2 of 5</p>
+      <h1>Skills &amp; Knowledge Acquired</h1>
+      <p class="hero-sub">Four overlapping domains of professional competency, writing, audience intelligence, visual communication, and oral delivery and each introduced deliberately and reinforced through repeated application.</p>
+      <div class="hero-badge">🎯 <span>5 core skill domains</span> built across the semester</div>
+    </div>
+    <div class="content">
+
+      <div class="card">
+        <h3><span class="icon">📊</span> Competency Self-Assessment</h3>
+        <div class="skill-bar-list">
+          <div class="skill-bar-item"><div class="sb-label"><span>Writing Proficiency &amp; Grammar</span><span>75%</span></div><div class="sb-track"><div class="sb-fill" style="width:75%"></div></div></div>
+          <div class="skill-bar-item"><div class="sb-label"><span>Audience Analysis &amp; Messaging</span><span>88%</span></div><div class="sb-track"><div class="sb-fill" style="width:88%"></div></div></div>
+          <div class="skill-bar-item"><div class="sb-label"><span>Information Literacy &amp; Research</span><span>85%</span></div><div class="sb-track"><div class="sb-fill" style="width:85%"></div></div></div>
+          <div class="skill-bar-item"><div class="sb-label"><span>Visual Design &amp; Formatting</span><span>82%</span></div><div class="sb-track"><div class="sb-fill" style="width:82%"></div></div></div>
+          <div class="skill-bar-item"><div class="sb-label"><span>Oral Communication &amp; Presentation</span><span>87%</span></div><div class="sb-track"><div class="sb-fill" style="width:87%"></div></div></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card card-accent">
+          <h3><span class="icon">✍️</span> Writing Proficiency</h3>
+        <p>The grammar lessons gave me a clear way to spot my own writing problems. Going through rules 1-5 and then reviewing them in March helped me really understand the patterns instead of just memorizing them.</p>
+        <p>I learned the difference between mistakes and style choices – which made revising way less stressful and more effective.</p>
+          <div class="skill-tags"><span class="tag">Grammar Rules 1–5</span><span class="tag">Revision Strategy</span><span class="tag">Error vs. Style</span></div>
+        </div>
+        <div class="card card-accent">
+          <h3><span class="icon">🎯</span> Audience Intelligence</h3>
+          <p>The audience and AI unit was a game-changer. We looked at how the same info needs to be presented differently if the reader is a tech expert, a doubting boss, or a new customer.</p>
+          <p>Instead of writing emails about what I wanted to say, I learned to focus on what the reader actually needed to do.</p>
+          <div class="skill-tags"><span class="tag">Audience Analysis</span><span class="tag">AI/Centaur Writing</span><span class="tag">Bad-News Emails</span></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3><span class="icon">🔍</span> Information Literacy &amp; Research</h3>
+          <p>The research unit in February taught me to pause before jumping into writing. Now I check sources first: Are they reviewed by experts? Up-to-date? From a biased group? This checklist was key when collecting info for our group presentation.</p>
+          <div class="skill-tags"><span class="tag">Source Evaluation</span><span class="tag">Credibility Checklist</span><span class="tag">Research Techniques</span></div>
+        </div>
+        <div class="card card-dark">
+          <h3><span class="icon">🔑</span> Why Research Literacy Matters</h3>
+          <p>In today's world, where info comes from everywhere and quality varies so much, being able to spot what's trustworthy and explain why gives you a huge edge in any meeting.</p>
+          <p>Learning to find, check, and cite good sources quickly is a skill I'll use in every job I have.</p>
+          <div class="skill-tags" style="margin-top:14px;"><span class="tag amber">Career-Long Skill</span></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card card-accent">
+          <h3><span class="icon">🎨</span> Visual Design &amp; Formatting</h3>
+          <p>The units on visualizing and organizing, plus drafting and formatting, changed how I see documents. Visual hierarchy isn't just pretty – it's how you communicate. Smart use of space, consistent headings, and clear charts make it easier for people to understand and remember the main points.</p>
+          <div class="skill-tags"><span class="tag">Visual Hierarchy</span><span class="tag">Data Viz</span><span class="tag">Document Formatting</span></div>
+        </div>
+        <div class="card card-accent">
+          <h3><span class="icon">🎤</span> Oral Communication</h3>
+          <p>Prof. Spackman's way of presenting – like in a conference room, standing up, making eye contact, with a clear agenda and strong ending – gave me a template I can use for any formal talk from now on.</p>
+          <p>Practicing with classmates and getting real feedback sped up my improvement way more than practicing alone ever would.</p>
+          <div class="skill-tags"><span class="tag">Presentation Delivery</span><span class="tag">Conference-Room Style</span><span class="tag">Peer Feedback</span></div>
+        </div>
+      </div>
+
+      <div class="highlight-box">
+        <p>💡 <strong>Key insight:</strong> These five skills aren't tied to any one field. They're the foundation for any professional job – useful in finance, marketing, operations, consulting, or anywhere you work with people.</p>
+      </div>
+
+    </div>
+    <div class="page-nav">
+      <button class="pn-btn" onclick="showPage(1)">← The Experience</button>
+      <div class="pn-dots" id="dots-2"></div>
+      <button class="pn-btn primary" onclick="showPage(3)">Projects →</button>
+    </div>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div class="page" id="page-3">
+    <div class="hero">
+      <p class="hero-eyebrow">Section 3 of 5</p>
+      <h1>Projects &amp; Accomplishments</h1>
+      <p class="hero-sub">Theory becomes competence only through application. These are the moments where course content produced tangible, real-world professional results.</p>
+      <div class="hero-badge">🚀 <span>6 major deliverables</span> completed and applied</div>
+    </div>
+    <div class="content">
+
+      <div class="card card-accent">
+        <h3><span class="icon">📝</span> The PARR Story Portfolio</h3>
+        <p>The PARR framework (Problem-Action-Result-Relevance) totally changed how I tell professional stories. I wrote three PARR stories – one about leading a tough group project, another about fixing a tech issue from a past internship, and one on handling a tricky work relationship. Each went through several rounds of edits using the grammar and revision tips from class.</p>
+        <p>Now those final stories are my go-to for interview prep and will help me in every job hunt ahead.</p>
+        <div class="skill-tags"><span class="tag amber">PARR Framework</span><span class="tag">Storytelling</span><span class="tag">Interview Prep</span><span class="tag">Iterative Revision</span></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3><span class="icon">📄</span> Resume &amp; Cover Letter Package</h3>
+          <p>When I applied audience analysis to my resume, I had to cut out any bullet that didn't directly help the employer I was targeting. The cover letter needed a clear story – grab attention, show proof, and end with a strong ask. I even used it for a real job app this semester.</p>
+          <div class="skill-tags"><span class="tag amber">Personal Branding</span><span class="tag">Audience Analysis</span><span class="tag">Strategic Narrative</span></div>
+        </div>
+        <div class="card card-light">
+          <h3><span class="icon">📮</span> Thank-You Note &amp; Correspondence</h3>
+          <p>The thank-you note needed just as much care as the big assignments: be specific, send it on time, and keep it warm but not over-the-top. It showed me that no piece of writing is too small to think about who it's for, the tone, and the goal.</p>
+          <div class="skill-tags"><span class="tag">Professional Tone</span><span class="tag">Concise Writing</span></div>
+        </div>
+      </div>
+
+      <div class="quote-block">
+        <p>Watching my bad-news email go from a sorry, rambling mess to a clear, pro message built my confidence in handling tough writing under pressure.</p>
+        <span class="q-attr">— On completing the bad-news email assignment</span>
+      </div>
+
+      <div class="two-col">
+        <div class="card card-amber">
+          <h3><span class="icon">📧</span> The Bad-News Email</h3>
+          <p>This was one of the toughest writing assignments all semester. I had to tell a client about a missed deadline, keep the relationship intact, and suggest next steps. I used the indirect structure and double-checked every word for the right tone.</p>
+          <div class="skill-tags"><span class="tag amber">Indirect Pattern</span><span class="tag">Tone Control</span><span class="tag">Client Communication</span></div>
+        </div>
+        <div class="card">
+          <h3><span class="icon">🏫</span> Peer-Teaching</h3>
+          <p>I gave a feedback on audience analysis to my classmates. Teaching forces you to understand something way deeper than just learning it. Critisizing someone else's work ensures that you know what you are talking about.</p>
+          <div class="skill-tags"><span class="tag amber">Peer Teaching</span><span class="tag">Oral Communication</span><span class="tag">Deep Learning</span></div>
+        </div>
+      </div>
+
+      <div class="card card-dark">
+        <h3><span class="icon">🤝</span> Team Presentation — The Capstone</h3>
+        <p>The final group presentation pulled in almost every skill we learned. We split up research using the info-literacy tools, made slides with good visual hierarchy, edited our script thinking about the audience, and presented in the conference-room style from March.</p>
+        <p>Handling the group work – getting four different writing styles to sound like one voice – needed the teamwork skills from class. It was our best group effort, and it really felt deserved.</p>
+        <div class="skill-tags" style="margin-top:14px;"><span class="tag amber">Collaboration</span><span class="tag teal">Research</span><span class="tag teal">Visual Design</span><span class="tag teal">Oral Delivery</span><span class="tag teal">Audience Analysis</span></div>
+      </div>
+
+    </div>
+    <div class="page-nav">
+      <button class="pn-btn" onclick="showPage(2)">← Skills</button>
+      <div class="pn-dots" id="dots-3"></div>
+      <button class="pn-btn primary" onclick="showPage(4)">Improvements →</button>
+    </div>
+  </div>
+
+  <!-- PAGE 4 -->
+  <div class="page" id="page-4">
+    <div class="hero">
+      <p class="hero-eyebrow">Section 4 of 5</p>
+      <h1>Suggested Improvements</h1>
+      <p class="hero-sub">Honest reflection demands not only acknowledging growth but also identifying where performance fell short of potential — for both the intern and the internship sponsors.</p>
+      <div class="hero-badge">💡 <span>Constructive &amp; forward-thinking</span> recommendations</div>
+    </div>
+    <div class="content">
+
+      <div class="two-col">
+        <div class="card card-dark">
+          <h3><span class="icon">🙋</span> What I Could Have Done Better</h3>
+          <p>My biggest miss was not getting feedback sooner and more often. For a few assignments like the bad-news email and PARR stories, I turned them in without letting a classmate review first.</p>
+          <p>The revision part showed that editing is ongoing, not just at the end, and I didn't use the class review time as much as I should have.</p>
+        </div>
+        <div class="card card-teal">
+          <h3><span class="icon">📈</span> Growth Opportunity</h3>
+          <p>I also didn't realize how tough the early grammar stuff would be, so I didn't practice the basics enough. When the big grammar test came in March, I had holes that early practice could've filled.</p>
+          <p>Being comfortable can hide weaknesses – that's a lesson I'll remember forever.</p>
+        </div>
+      </div>
+
+      <div class="sugg-grid">
+        <div class="sugg-col">
+          <h4>🙋 Intern (Me) — Areas to Improve</h4>
+          <div class="sugg-item"><span class="si-icon">🔄</span><p><strong>Seek peer feedback earlier.</strong> Build peer review into the personal drafting schedule rather than treating it as optional. Revision is iterative, not a final step.</p></div>
+          <div class="sugg-item"><span class="si-icon">📚</span><p><strong>Take grammar foundations seriously upfront.</strong> Comfort can mask deficiency. Invest time in foundational exercises from week one rather than waiting for the comprehensive test.</p></div>
+          <div class="sugg-item"><span class="si-icon">🎙️</span><p><strong>Apply audience analysis beyond writing.</strong> Use the framework to prepare for in-class discussions, oral contributions, and peer-teaching moments as well.</p></div>
+          <div class="sugg-item"><span class="si-icon">📅</span><p><strong>Manage collaborative timelines earlier.</strong> Establish shared deadlines and a unified voice from day one rather than scrambling to align in the final days.</p></div>
+        </div>
+        <div class="sugg-col">
+          <h4>🏛️ Course (Sponsor) — Areas to Consider</h4>
+          <div class="sugg-item"><span class="si-icon">🤖</span><p><strong>Deepen AI integration.</strong> The centaur-writing concept was underexplored. More time on responsible AI-assisted drafting frameworks would increase real-world relevance.</p></div>
+          <div class="sugg-item"><span class="si-icon">💬</span><p><strong>Move difficult conversations earlier.</strong> These frameworks arrived in April — after most major written assignments. Introducing them earlier would improve collaborative quality throughout.</p></div>
+          <div class="sugg-item"><span class="si-icon">🎭</span><p><strong>More real-world simulations.</strong> Role-play scenarios were highly effective. Expanding this to other units (email crises, client presentations) would deepen practical skill.</p></div>
+          <div class="sugg-item"><span class="si-icon">📊</span><p><strong>Add a mid-semester portfolio check.</strong> A structured mid-point review of deliverables would help students identify weakness patterns before the final stretch.</p></div>
+        </div>
+      </div>
+
+      <div class="quote-block">
+        <p>Being comfortable can hide weaknesses, and in pro communication, one small grammar slip in a client doc can wreck a great message.</p>
+        <span class="q-attr">— On the importance of grammar foundations</span>
+      </div>
+
+      <div class="highlight-box">
+        <p>💡 <strong>The takeaway:</strong> These aren't complaints – they're from real reflection. A pro who can't spot their own weak spots can't grow. A class that won't take feedback can't get better. Both are key.</p>
+      </div>
+
+    </div>
+    <div class="page-nav">
+      <button class="pn-btn" onclick="showPage(3)">← Projects</button>
+      <div class="pn-dots" id="dots-4"></div>
+      <button class="pn-btn primary" onclick="showPage(5)">Looking Forward →</button>
+    </div>
+  </div>
+
+  <!-- PAGE 5 -->
+  <div class="page" id="page-5">
+    <div class="hero">
+      <p class="hero-eyebrow">Section 5 of 5</p>
+      <h1>Forward-Looking Value Statement</h1>
+      <p class="hero-sub">The measure of any professional education is not what a student can demonstrate at the end of a semester — but what they carry into every room they enter afterward.</p>
+      <div class="hero-badge">🌟 <span>Skills for life</span>, not just for the final exam</div>
+    </div>
+    <div class="content">
+
+      <div class="value-grid">
+        <div class="value-card"><div class="vc-icon">📐</div><h4>PARR in Every Room</h4><p>Every interview, review, and client talk will start with PARR – a clear problem, what I did, and the results.</p></div>
+        <div class="value-card"><div class="vc-icon">👥</div><h4>Audience First</h4><p>Before drafting any document longer than a paragraph, apply the audience-analysis protocol — who they are, what they need, what I want them to do.</p></div>
+        <div class="value-card"><div class="vc-icon">🎨</div><h4>Design as Respect</h4><p>Visual hierarchy principles will guide every slide deck, report, and proposal — reducing cognitive load and making key messages land.</p></div>
+        <div class="value-card"><div class="vc-icon">💬</div><h4>Hard Conversations</h4><p>Approaching difficult conversations with empathy-first, clarity-forward frameworks — with colleagues, supervisors, and eventually people I lead.</p></div>
+        <div class="value-card"><div class="vc-icon">✍️</div><h4>Grammar as Credibility</h4><p>A single grammatical error in a client-facing document can undermine an otherwise compelling message. Precision is professionalism.</p></div>
+        <div class="value-card"><div class="vc-icon">🤝</div><h4>Communication as Service</h4><p>Excellent communication is a form of respect — for the reader's time, the colleague's perspective, and the importance of the ideas being carried.</p></div>
+      </div>
+
+      <div class="card card-dark">
+        <h3><span class="icon">🌟</span> The Internship Is Over. The Habits Are Permanent.</h3>
+        <p>MCom 320 was one of the biggest courses of my college time. The skills I built – understanding audiences, crafting messages, visual stuff, grammar, speaking, and teaming up – aren't for one field. They're the base for any job I go into.</p>
+        <p>I finish MCom 320 not just as a student who passed a class, but as someone starting a pro identity as a communicator – focused on being clear, thoughtful, and caring about the people I work with.</p>
+      </div>
+
+      <div class="two-col">
+        <div class="card card-accent">
+          <h3><span class="icon">🙏</span> A Christlike Foundation</h3>
+          <p>Prof. Spackman showed all semester that great communication is respectful. Writing clearly respects the reader's time. Listening first respects a colleague's view. Careful design respects the ideas.</p>
+          <p>These are Christlike as much as pro – treating everyone as real people who deserve my best.</p>
+          <div class="skill-tags"><span class="tag amber">Christlike Leadership</span><span class="tag">Empathy</span><span class="tag">Intentionality</span><span class="tag">Service</span></div>
+        </div>
+        <div class="card card-purple">
+          <h3><span class="icon">🔭</span> Looking Ahead</h3>
+          <p>Every job I'll have involves understanding people, crafting messages, and handling talks carefully. MCom 320 gave me the tools to do that confidently.</p>
+          <p>PARR, audience stuff, design, grammar, and facing hard talks – that's my pro foundation.</p>
+          <div class="skill-tags" style="margin-top:14px;"><span class="tag amber">Career Ready</span><span class="tag teal">Communication Identity</span></div>
+        </div>
+      </div>
+
+      <div style="text-align:center;padding:36px 20px;border-top:2px solid var(--light2);margin-top:8px;">
+        <div style="font-size:44px;margin-bottom:14px;">🏛️</div>
+        <p style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:8px;">Submitted in Fulfillment of MCom 320 Final Exam</p>
+        <p style="font-size:17px;font-weight:700;color:var(--dark);margin-bottom:4px;">Max Adams · MCom 320-029</p>
+        <p style="font-size:13px;color:var(--muted);">BYU Marriott School of Business · Prof. Spackman · Winter 2026</p>
+      </div>
+
+    </div>
+    <div class="page-nav">
+      <button class="pn-btn" onclick="showPage(4)">← Improvements</button>
+      <div class="pn-dots" id="dots-5"></div>
+      <button class="pn-btn" onclick="showPage(0)">Back to Overview</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const TOTAL = 6;
+  let currentPage = 0;
+  function showPage(n) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + n).classList.add('active');
+    document.querySelector('[data-page="' + n + '"]').classList.add('active');
+    currentPage = n;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    updateDots();
+  }
+  function updateDots() {
+    for (let p = 1; p <= 5; p++) {
+      const c = document.getElementById('dots-' + p);
+      if (!c) continue;
+      c.innerHTML = '';
+      for (let i = 0; i < TOTAL; i++) {
+        const d = document.createElement('div');
+        d.className = 'pn-dot' + (i === currentPage ? ' active' : '');
+        d.onclick = () => showPage(i);
+        c.appendChild(d);
+      }
+    }
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' && currentPage < TOTAL - 1) showPage(currentPage + 1);
+    if (e.key === 'ArrowLeft' && currentPage > 0) showPage(currentPage - 1);
+  });
+  updateDots();
+</script>
+</body>
+</html>
